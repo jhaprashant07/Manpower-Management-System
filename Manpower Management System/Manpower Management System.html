@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Manpower Management System</title>
+<style>
+  body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f5f5f5; }
+  header { background: #2b4cff; color: white; padding: 15px; text-align: center; font-size: 24px; }
+  .container { padding: 20px; }
+  .card { background: white; padding: 15px; margin-bottom: 20px; border-radius: 8px; box-shadow: 0 0 8px rgba(0,0,0,0.1); }
+  input, select { width: 100%; padding: 10px; margin: 5px 0; border-radius: 5px; border: 1px solid #ccc; }
+  button { padding: 10px 20px; background: #2b4cff; color: white; border: none; border-radius: 6px; cursor: pointer; }
+  button:hover { opacity: 0.9; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+  th { background: #2b4cff; color: white; }
+</style>
+</head>
+<body>
+<header>Manpower Management System</header>
+<div class="container">
+  <div class="card">
+    <h3>Add Employee</h3>
+    <input type="text" id="name" placeholder="Employee Name" />
+    <input type="text" id="role" placeholder="Role" />
+    <input type="number" id="salary" placeholder="Salary" />
+    <select id="status">
+      <option value="Active">Active</option>
+      <option value="On Leave">On Leave</option>
+      <option value="Resigned">Resigned</option>
+    </select>
+    <button onclick="addEmployee()">Add</button>
+  </div>
+
+  <div class="card">
+    <h3>Employee Records</h3>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Role</th><th>Salary</th><th>Status</th><th>Remove</th></tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Search / Filter Employees</h3>
+    <input type="text" id="search" placeholder="Search by name or role" onkeyup="searchEmp()" />
+  </div>
+</div>
+
+<script>
+let employees = JSON.parse(localStorage.getItem("employees")) || [];
+
+function save() {
+  localStorage.setItem("employees", JSON.stringify(employees));
+}
+
+function render() {
+  const body = document.getElementById("tableBody");
+  body.innerHTML = "";
+  employees.forEach((emp, index) => {
+    body.innerHTML += `
+      <tr>
+        <td>${emp.name}</td>
+        <td>${emp.role}</td>
+        <td>${emp.salary}</td>
+        <td>${emp.status}</td>
+        <td><button onclick="removeEmp(${index})">X</button></td>
+      </tr>`;
+  });
+}
+
+function addEmployee() {
+  const name = document.getElementById("name").value;
+  const role = document.getElementById("role").value;
+  const salary = document.getElementById("salary").value;
+  const status = document.getElementById("status").value;
+  if(!name || !role || !salary) return alert("Fill all fields!");
+  employees.push({name, role, salary, status});
+  save(); render();
+
+function searchEmp(){
+  const q = document.getElementById('search').value.toLowerCase();
+  const body = document.getElementById('tableBody');
+  body.innerHTML = '';
+  // Use the original employees array and keep the original indices so removeEmp works correctly
+  employees.forEach((emp,index)=>{
+    if(emp.name.toLowerCase().includes(q) || emp.role.toLowerCase().includes(q)){
+      body.innerHTML += `
+      <tr>
+        <td>${emp.name}</td>
+        <td>${emp.role}</td>
+        <td>${emp.salary}</td>
+        <td>${emp.status}</td>
+        <td><button onclick="removeEmp(${index})">X</button></td>
+      </tr>`;
+    }
+  });
+}
+}
+
+function removeEmp(i) {
+  employees.splice(i,1);
+  save(); render();
+}
+
+render();
+</script>
+</body>
+</html>
